@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PsyHub — Ассоциация психологов РК</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#07090C; --panel:#0D1014; --card:#11151A; --card-hi:#161B22; --line:#1E252E;
+    --green:#34D399; --green-dim:#10B981; --blue:#4B7BEC; --red:#EF5466; --amber:#E0A53C;
+    --white:#F4F6F8; --text:#C2CCD8; --muted:#6B7888; --dim:#44515F;
+  }
+  html { -webkit-font-smoothing: antialiased; }
+  body { background: var(--bg); color: var(--white); font-family: 'Manrope', -apple-system, sans-serif; overflow: hidden; height: 100vh; }
+  .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .aurora::before, .aurora::after { content: ''; position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.5; }
+  .aurora::before { width: 700px; height: 700px; top: -200px; right: 10%; background: radial-gradient(circle, rgba(52,211,153,0.18), transparent 65%); animation: drift1 18s ease-in-out infinite; }
+  .aurora::after { width: 600px; height: 600px; bottom: -200px; right: 25%; background: radial-gradient(circle, rgba(75,123,236,0.14), transparent 65%); animation: drift2 22s ease-in-out infinite; }
+  @keyframes drift1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-60px, 50px); } }
+  @keyframes drift2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(40px, -40px); } }
+  .app { position: relative; z-index: 1; display: grid; grid-template-columns: 320px 1fr; height: 100vh; }
+  .sidebar { border-right: 1px solid var(--line); padding: 36px 28px; display: flex; flex-direction: column; background: rgba(7,9,12,0.6); backdrop-filter: blur(10px); }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 56px; }
+  .brand-mark { width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(145deg, var(--green), var(--green-dim)); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(52,211,153,0.25); }
+  .brand-mark svg { width: 24px; height: 24px; }
+  .brand-text h1 { font-size: 19px; font-weight: 800; letter-spacing: 1.5px; line-height: 1; }
+  .brand-text p { font-size: 10px; letter-spacing: 3px; color: var(--green); margin-top: 5px; font-weight: 600; }
+  .nav-tabs { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .tab { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; cursor: pointer; color: var(--muted); font-size: 15px; font-weight: 600; border: 1px solid transparent; transition: all 0.25s; text-align: left; width: 100%; background: none; font-family: inherit; }
+  .tab svg { width: 20px; height: 20px; flex-shrink: 0; opacity: 0.8; }
+  .tab:hover { color: var(--text); background: rgba(255,255,255,0.02); }
+  .tab.active { color: var(--white); background: var(--card); border-color: var(--line); }
+  .tab.active svg { color: var(--green); opacity: 1; }
+  .sidebar-foot { padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+  .sidebar-foot .label { font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+  .sidebar-foot .status { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
+  .dot-pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(52,211,153,0.5); animation: pulse 2s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,0.5); } 70% { box-shadow: 0 0 0 10px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+  .main { overflow-y: auto; padding: 48px 64px 64px; }
+  .main::-webkit-scrollbar { width: 8px; }
+  .main::-webkit-scrollbar-track { background: transparent; }
+  .main::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 56px; }
+  .pill { font-size: 13px; font-weight: 600; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 18px; background: rgba(17,21,26,0.6); }
+  .pill span { color: var(--green); }
+  .topbar-btn { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 12px 22px; background: var(--card); cursor: pointer; text-decoration: none; transition: border-color 0.2s, background 0.2s; }
+  .topbar-btn:hover { border-color: var(--green); background: var(--card-hi); }
+  .topbar-btn svg { width: 18px; height: 18px; color: var(--green); }
+  .panel { display: none; animation: fadeUp 0.5s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .panel-head h2 { font-size: clamp(40px, 5vw, 64px); font-weight: 800; letter-spacing: -1.5px; line-height: 1.02; margin-bottom: 20px; }
+  .panel-head p { font-size: 18px; color: var(--text); font-weight: 400; max-width: 680px; line-height: 1.55; margin-bottom: 44px; }
+  .panel-head p b { color: var(--green); font-weight: 700; }
+  .grid { display: grid; gap: 18px; }
+  .grid-3 { grid-template-columns: 1.4fr 1fr 1fr; }
+  .grid-2-asym { grid-template-columns: 1.7fr 1fr; }
+  .grid-equal-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 32px; position: relative; overflow: hidden; transition: border-color 0.3s, background 0.3s; }
+  .card.glow:hover { border-color: rgba(52,211,153,0.4); background: var(--card-hi); }
+  .card-accent { width: 40px; height: 4px; border-radius: 2px; margin-bottom: 28px; }
+  .acc-green { background: var(--green); } .acc-red { background: var(--red); } .acc-amber { background: var(--amber); } .acc-blue { background: var(--blue); }
+  .card .big { font-size: 52px; font-weight: 800; letter-spacing: -2px; line-height: 1; margin-bottom: 18px; }
+  .card h3 { font-size: 23px; font-weight: 700; margin-bottom: 14px; letter-spacing: -0.3px; }
+  .card p { font-size: 15px; color: var(--muted); line-height: 1.6; }
+  .eyebrow { font-size: 11px; letter-spacing: 2.5px; font-weight: 700; color: var(--green); text-transform: uppercase; margin-bottom: 18px; }
+  .mini-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 26px; }
+  .mini { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 22px 20px; }
+  .mini .ic { width: 42px; height: 42px; border-radius: 11px; background: rgba(52,211,153,0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .mini .ic svg { width: 20px; height: 20px; color: var(--green); }
+  .mini h4 { font-size: 15px; font-weight: 700; margin-bottom: 7px; }
+  .mini p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .lead-text { font-size: 19px; line-height: 1.6; color: var(--text); font-weight: 500; max-width: 560px; }
+  .lead-text b { color: var(--white); }
+  .tl { display: flex; flex-direction: column; gap: 26px; }
+  .tl-row { display: grid; grid-template-columns: 16px 1fr; gap: 16px; }
+  .tl-bullet { width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; background: var(--dim); }
+  .tl-bullet.g { background: var(--green); box-shadow: 0 0 12px rgba(52,211,153,0.5); }
+  .tl-bullet.b { background: var(--blue); }
+  .tl-row .period { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .tl-row .period.g { color: var(--green); } .tl-row .period.b { color: var(--blue); }
+  .tl-row .desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .stat-big .v { font-size: 44px; font-weight: 800; letter-spacing: -1.5px; margin-bottom: 8px; }
+  .stat-big .v.green { color: var(--green); }
+  .stat-big .l { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .matrix { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .matrix th, .matrix td { text-align: left; padding: 18px 20px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .matrix th { color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: 0.5px; }
+  .matrix th.center, .matrix td.center { text-align: center; }
+  .matrix td.crit { font-weight: 600; color: var(--text); }
+  .matrix .yes { color: var(--green); font-size: 18px; }
+  .matrix .no { color: var(--dim); font-size: 18px; }
+  .matrix .col-us { background: rgba(52,211,153,0.05); }
+  .matrix thead th.col-us { color: var(--green); font-weight: 800; font-size: 15px; letter-spacing: 0; }
+  .perk-card { display: flex; flex-direction: column; gap: 14px; }
+  .perk-card .pic { width: 46px; height: 46px; border-radius: 12px; background: rgba(75,123,236,0.12); display: flex; align-items: center; justify-content: center; }
+  .perk-card .pic svg { width: 22px; height: 22px; color: var(--blue); }
+  .perk-card h4 { font-size: 17px; font-weight: 700; }
+  .perk-card p { font-size: 14px; color: var(--muted); line-height: 1.55; }
+  .highlight-card { background: linear-gradient(135deg, rgba(52,211,153,0.08), rgba(75,123,236,0.05)); border: 1px solid rgba(52,211,153,0.25); }
+  .cta-wrap { text-align: center; padding: 40px 0; }
+  .cta-wrap h2 { font-size: clamp(36px, 5vw, 58px); font-weight: 800; letter-spacing: -1.5px; margin-bottom: 18px; line-height: 1.05; }
+  .cta-wrap h2 em { font-style: normal; color: var(--green); }
+  .cta-wrap > p { font-size: 18px; color: var(--text); max-width: 500px; margin: 0 auto 40px; line-height: 1.55; }
+  .cta-btn { display: inline-flex; align-items: center; gap: 12px; background: var(--green); color: #06140E; font-size: 16px; font-weight: 800; padding: 18px 42px; border-radius: 14px; text-decoration: none; box-shadow: 0 10px 30px rgba(52,211,153,0.3); transition: transform 0.2s, box-shadow 0.2s; }
+  .cta-btn:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(52,211,153,0.4); }
+  .cta-btn svg { width: 22px; height: 22px; }
+  .cta-contact { margin-top: 36px; font-size: 15px; color: var(--muted); line-height: 1.8; }
+  .cta-contact a { color: var(--green); text-decoration: none; }
+  @media (max-width: 1100px) { .grid-3, .grid-2-asym, .grid-equal-3 { grid-template-columns: 1fr; } .mini-row { grid-template-columns: 1fr; } }
+  @media (max-width: 880px) {
+    body { overflow: auto; }
+    .app { grid-template-columns: 1fr; grid-template-rows: 1fr; height: auto; min-height: 100vh; }
+
+    /* top brand bar */
+    .sidebar {
+      flex-direction: row; align-items: center; justify-content: center;
+      padding: 16px 20px;
+      border-right: none; border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 50;
+      background: #0A0D11;
+      backdrop-filter: none;
+    }
+    .brand { margin-bottom: 0; }
+    .sidebar-foot { display: none; }
+
+    /* turn nav-tabs into fixed bottom bar */
+    .nav-tabs {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+      flex: none;
+      flex-direction: row; justify-content: space-around; align-items: center;
+      gap: 0;
+      padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+      background: #0A0D11;
+      backdrop-filter: none;
+      border-top: 1px solid var(--line);
+    }
+    .tab {
+      flex-direction: column; gap: 0;
+      padding: 10px; width: auto;
+      border-radius: 14px;
+      justify-content: center;
+    }
+    .tab span { display: none; }
+    .tab svg { width: 24px; height: 24px; opacity: 0.85; }
+    .tab.active { background: rgba(52,211,153,0.12); border-color: transparent; }
+
+    .main { padding: 28px 20px 110px; overflow-y: visible; }
+    .topbar { margin-bottom: 36px; flex-wrap: wrap; gap: 12px; }
+    .panel-head h2 { font-size: 34px; letter-spacing: -1px; }
+    .panel-head p { font-size: 16px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .card { padding: 26px; }
+    .card .big { font-size: 44px; }
+    .matrix th, .matrix td { padding: 12px 8px; font-size: 12px; }
+    .stat-big .v { font-size: 36px; }
+  }
+
+  @media (max-width: 480px) {
+    .topbar-btn span, .pill { font-size: 12px; }
+    .panel-head h2 { font-size: 29px; }
+    .tab svg { width: 22px; height: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="aurora"></div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#06140E" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#06140E" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <div class="brand-text"><h1>PSYHUB</h1><p>ДЛЯ АССОЦИАЦИИ РК</p></div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab active" data-tab="problem"><svg viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Проблема &amp; Решение</span></button>
+      <button class="tab" data-tab="protection"><svg viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Юридическая защита</span></button>
+      <button class="tab" data-tab="market"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.7 8 13 13.5l-3-3L6 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Рынок &amp; Момент</span></button>
+      <button class="tab" data-tab="partnership"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" stroke-width="2"/><path d="M2 21v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 3.1a3 3 0 0 1 0 5.8M21 21v-1a5 5 0 0 0-3.5-4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Партнёрство</span></button>
+      <button class="tab" data-tab="cta"><svg viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Встреча</span></button>
+    </nav>
+    <div class="sidebar-foot"><div class="label">Статус</div><div class="status"><span class="dot-pulse"></span> Пилот завершён</div></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="pill">Legal · <span>Data Compliance РК</span> · HealthTech</div>
+      <a class="topbar-btn" href="https://wa.me/77718648827"><svg viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Написать нам</a>
+    </div>
+    <section class="panel active" id="problem">
+      <div class="panel-head"><h2>Профессия под давлением.</h2><p>Три проблемы которые ассоциация видит каждый день — и которые усилятся в 2026. Мы собрали решение <b>с полной юридической защитой</b> по закону РК.</p></div>
+      <div class="grid grid-3" style="margin-bottom:18px">
+        <div class="card glow"><div class="card-accent acc-red"></div><h3>Лжепсихологи</h3><p>Засилье специалистов без образования уничтожает доверие к настоящим профессионалам. Страдает репутация всей профессии — и тех кто работает честно десятилетиями.</p></div>
+        <div class="card glow"><div class="card-accent acc-amber"></div><h3>Закон РК</h3><p>Хранение данных клиентов в Zoom и WhatsApp с 2026 года незаконно. Большинство коллег нарушают закон не подозревая об этом.</p></div>
+        <div class="card glow"><div class="card-accent acc-blue"></div><div class="big">5–7</div><p>разных сервисов использует один психолог. Записи, переписка, оплаты, расписание — нигде не связаны между собой.</p></div>
+      </div>
+      <div class="card glow">
+        <div class="eyebrow">Решение — единое рабочее пространство</div>
+        <div class="lead-text">PsyHub — не просто видеосвязь. Это <b>полноценный кабинет психолога</b>, где автоматизирована вся рутина, а закон РК выступает защитой специалиста, а не угрозой.</div>
+        <div class="mini-row">
+          <div class="mini"><div class="ic"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/></svg></div><h4>Всё в одном окне</h4><p>CRM, расписание, биллинг, карточки клиентов — без переключений.</p></div>
+          <div class="mini"><div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div><h4>Легальность</h4><p>Серверы в РК. 100% соответствие закону о персональных данных.</p></div>
+          <div class="mini"><div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg></div><h4>Верификация</h4><p>Проверка дипломов через eGov — отсев лжепсихологов на входе.</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="protection">
+      <div class="panel-head"><h2>Защита специалиста<br>с четырёх сторон.</h2><p>Платформа закрывает не одну проблему, а весь периметр юридических и репутационных рисков психолога.</p></div>
+      <div class="grid grid-2">
+        <div class="card glow"><div class="card-accent acc-green"></div><h3>Закон о персональных данных</h3><p>Все сессии и данные клиентов хранятся только на серверах в Казахстане. Психолог защищён от штрафов и проверок с первого дня — закон становится преимуществом, а не риском.</p></div>
+        <div class="card glow"><div class="card-accent acc-green"></div><h3>Документация каждой сессии</h3><p>История обращений, заметки, записи фиксируются защищённо. Если клиент когда-либо поставит под сомнение профессионализм специалиста — у психолога есть полная доказательная база.</p></div>
+        <div class="card glow"><div class="card-accent acc-green"></div><h3>Верификация диплома</h3><p>Статус специалиста подтверждён через государственные базы eGov. Клиент видит что работает с настоящим психологом. Репутация профессии защищена системно.</p></div>
+        <div class="card glow"><div class="card-accent acc-green"></div><h3>Шифрование данных</h3><p>Данные клиентов зашифрованы технически. Конфиденциальность терапии обеспечена архитектурой платформы, а не обещаниями.</p></div>
+      </div>
+    </section>
+    <section class="panel" id="market">
+      <div class="panel-head"><h2>Свободная ниша.<br>Момент — сейчас.</h2><p>Огромный рынок без единого легального и удобного инструмента. Окно открыто — но ненадолго.</p></div>
+      <div class="grid grid-equal-3" style="margin-bottom:18px">
+        <div class="card stat-big"><div class="v">~15 млрд ₸</div><div class="l">Общий рынок психологических услуг в РК</div></div>
+        <div class="card stat-big"><div class="v">~4.5 млрд ₸</div><div class="l">Специалисты, обязанные соблюдать закон о ПД</div></div>
+        <div class="card stat-big highlight-card"><div class="v green">0</div><div class="l">Легальных платформ на рынке сегодня</div></div>
+      </div>
+      <div class="grid grid-2-asym">
+        <div class="card">
+          <div class="eyebrow">Конкурентная матрица</div>
+          <table class="matrix">
+            <thead><tr><th>Критерий</th><th class="center col-us">PsyHub</th><th class="center">Zoom / WA</th><th class="center">B17 / Alter</th></tr></thead>
+            <tbody>
+              <tr><td class="crit">CRM и биллинг встроены</td><td class="center col-us"><span class="yes">✓</span></td><td class="center"><span class="no">✕</span></td><td class="center"><span class="no">✕</span></td></tr>
+              <tr><td class="crit">Серверы в РК (закон)</td><td class="center col-us"><span class="yes">✓</span></td><td class="center"><span class="no">✕</span></td><td class="center"><span class="no">✕</span></td></tr>
+              <tr><td class="crit">Верификация eGov</td><td class="center col-us"><span class="yes">✓</span></td><td class="center"><span class="no">✕</span></td><td class="center"><span class="no">✕</span></td></tr>
+              <tr><td class="crit">Запись и история сессий</td><td class="center col-us"><span class="yes">✓</span></td><td class="center"><span class="no">✕</span></td><td class="center"><span class="no">✕</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="eyebrow">Тайминг</div>
+          <div class="tl">
+            <div class="tl-row"><div class="tl-bullet g"></div><div><div class="period g">Q2 2026 — сейчас</div><div class="desc">Пилот завершён. Подтверждённый спрос. Встреча с ассоциацией.</div></div></div>
+            <div class="tl-row"><div class="tl-bullet b"></div><div><div class="period b">Q3 2026</div><div class="desc">Масштабирование. Интеграция eGov. Первые 100 специалистов.</div></div></div>
+            <div class="tl-row"><div class="tl-bullet"></div><div><div class="period">2027</div><div class="desc">Обязательная сертификация телемед — мы уже внутри. Выход в СНГ.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="partnership">
+      <div class="panel-head"><h2>Ассоциация —<br>ключевой партнёр.</h2><p>Рынок ещё не занят. Легальной платформы не существует. У ассоциации есть возможность войти первой и задать стандарт для всей профессии в РК.</p></div>
+      <div class="grid grid-2">
+        <div class="card glow perk-card"><div class="pic"><svg viewBox="0 0 24 24" fill="none"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6m12 5h1.5a2.5 2.5 0 0 0 0-5H18M6 4v6a6 6 0 0 0 12 0V4M8 21h8M12 17v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>Статус первопроходца</h4><p>Ассоциация становится соавтором первой легальной платформы для психологов РК — до того как рынок сформировался и пришли конкуренты.</p></div>
+        <div class="card glow perk-card"><div class="pic"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z" stroke="currentColor" stroke-width="2"/></svg></div><h4>Выход на рынки СНГ</h4><p>Платформа масштабируется на другие страны. Ассоциация РК участвует в расширении с позиции основателя, усиливая своё положение.</p></div>
+        <div class="card glow perk-card"><div class="pic"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div><h4>Влияние на стандарты</h4><p>Ассоциация формирует требования к верификации, этике и инструментам платформы — фактически устанавливает профессиональные стандарты отрасли.</p></div>
+        <div class="card glow perk-card highlight-card"><div class="pic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h4>Участие в прибыли</h4><p>Партнёрство предполагает долю в выручке платформы для ассоциации. Конкретные условия обсудим при личной встрече.</p></div>
+      </div>
+    </section>
+    <section class="panel" id="cta">
+      <div class="cta-wrap">
+        <h2>Встретимся и<br><em>обсудим детали</em></h2>
+        <p>30 минут. Живой разговор без обязательств. Хотим услышать взгляд изнутри профессии и показать как платформа работает.</p>
+        <a class="cta-btn" href="https://wa.me/77718648827"><svg viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Назначить встречу</a>
+        <div class="cta-contact">Нурлыбек Усеров — Founder<br><a href="tel:+77718648827">+7 (771) 864-88-27</a> · <a href="mailto:Userovnurik111@gmail.com">Userovnurik111@gmail.com</a></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      panels.forEach(p => p.classList.toggle('active', p.id === target));
+      const main = document.querySelector('.main');
+      if (window.innerWidth > 880) {
+        main.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
